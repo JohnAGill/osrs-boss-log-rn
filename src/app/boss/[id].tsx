@@ -5,6 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBosses } from '../../hooks/useBosses';
 import { useItems } from '../../hooks/useItems';
 import Item from '../../components/Item';
+import {
+  getCollectedDropCount,
+  getCompletionPercentage,
+} from '../../domain/progress/selectors';
 import usePlayerProgress from '../../hooks/usePlayerProgress';
 import { colors, styles } from '../../theme';
 
@@ -21,6 +25,10 @@ export default function BossDetails() {
     return <Text style={styles.message}>Couldn’t load bosses.</Text>;
   if (!boss) return <Text style={styles.message}>Boss not found.</Text>;
 
+  const total = boss.dropIds.length;
+  const collected = getCollectedDropCount(boss, progress.playerProgress);
+  const completion = getCompletionPercentage(boss, progress.playerProgress);
+
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
       <Text accessibilityRole="header" style={styles.heading}>
@@ -29,7 +37,7 @@ export default function BossDetails() {
       {progress.storageError && (
         <Text style={styles.message}>{progress.storageError}</Text>
       )}
-      <View style={detail.counter}>
+      <View style={[detail.row, detail.counter]}>
         <Text style={styles.text}>
           Kill count{' '}
           <Text style={detail.gold}>
@@ -45,6 +53,34 @@ export default function BossDetails() {
           <Text style={[styles.text, detail.gold]}>Add kill</Text>
         </Pressable>
       </View>
+      {progress.isReady && total > 0 && (
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Collection log"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={collected}
+          style={detail.collection}
+        >
+          <View style={detail.row}>
+            <Text style={styles.text}>Collection log</Text>
+            <Text style={[styles.text, collected === total && detail.complete]}>
+              {collected}/{total}
+            </Text>
+          </View>
+          <View style={detail.track}>
+            <View
+              style={{
+                width: `${completion}%`,
+                height: '100%',
+                backgroundColor:
+                  collected === total ? colors.collected : colors.gold,
+              }}
+            />
+          </View>
+        </View>
+      )}
       {itemsQuery.isPending ? (
         <Text style={styles.message}>Loading items…</Text>
       ) : itemsQuery.isError && !itemsQuery.data ? (
@@ -70,13 +106,23 @@ export default function BossDetails() {
 }
 
 const detail = StyleSheet.create({
-  counter: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 16,
+  },
+  counter: { marginBottom: 16 },
+  collection: { gap: 6, marginBottom: 16 },
+  complete: { color: colors.collected },
+  track: {
+    height: 10,
+    backgroundColor: colors.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 3,
+    overflow: 'hidden',
   },
   gold: { color: colors.gold },
   button: {

@@ -4,14 +4,17 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Item from '../components/Item';
-import { getVisibleBosses } from '../domain/progress/selectors';
+import {
+  getCompletionPercentage,
+  getVisibleBosses,
+} from '../domain/progress/selectors';
 import { useBosses } from '../hooks/useBosses';
 import usePlayerProgress from '../hooks/usePlayerProgress';
 import { colors, styles } from '../theme';
 
 export default function BossList() {
   const query = useBosses();
-  const { playerProgress, storageError } = usePlayerProgress();
+  const { playerProgress, isReady, storageError } = usePlayerProgress();
   const router = useRouter();
   const [search, setSearch] = useState('');
 
@@ -50,6 +53,11 @@ export default function BossList() {
               <Item
                 name={item.name}
                 killCount={playerProgress[item.id]?.killCount}
+                completion={
+                  isReady && item.dropIds.length > 0
+                    ? getCompletionPercentage(item, playerProgress)
+                    : undefined
+                }
                 onPress={() => {
                   void Haptics.selectionAsync();
                   router.push({

@@ -54,3 +54,20 @@ test('preserves stored progress when loading fails', async () => {
   await act(() => result.current.updateKillCount('vorkath'));
   expect(repository.save).not.toHaveBeenCalled();
 });
+
+test('the next successful save includes unsaved edits and clears the error', async () => {
+  const { repository, wrapper } = createTestProvider();
+  repository.load.mockResolvedValueOnce({});
+  repository.save.mockRejectedValueOnce(new Error('Storage full'));
+  const { result } = await renderHook(usePlayerProgress, { wrapper });
+
+  await act(() => result.current.updateKillCount('vorkath'));
+  expect(result.current.storageError).toBeTruthy();
+  expect(result.current.playerProgress.vorkath?.killCount).toBe(1);
+
+  await act(() => result.current.updateDrops('vorkath', 21992));
+  expect(repository.save).toHaveBeenLastCalledWith({
+    vorkath: { killCount: 1, drops: { 21992: 1 } },
+  });
+  expect(result.current.storageError).toBeNull();
+});

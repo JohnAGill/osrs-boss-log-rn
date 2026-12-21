@@ -3,8 +3,8 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Item from '../components/Item';
-import { useBosses } from '../data/useBosses';
-import usePlayerProgress from '../data/usePlayerProgress';
+import { useBosses } from '../hooks/useBosses';
+import usePlayerProgress from '../hooks/usePlayerProgress';
 import { styles } from '../theme';
 
 export default function BossList() {

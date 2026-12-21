@@ -2,10 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useBosses } from '../../data/useBosses';
-import { useItems } from '../../data/useItems';
+import { useBosses } from '../../hooks/useBosses';
+import { useItems } from '../../hooks/useItems';
 import Item from '../../components/Item';
-import usePlayerProgress from '../../data/usePlayerProgress';
+import usePlayerProgress from '../../hooks/usePlayerProgress';
 import { colors, styles } from '../../theme';
 
 export default function BossDetails() {
@@ -52,7 +52,7 @@ export default function BossDetails() {
       ) : (
         <FlatList
           data={itemsQuery.data?.filter((item) =>
-            boss.dropIds.includes(Number(item.id)),
+            boss.dropIds.includes(item.id),
           )}
           renderItem={({ item }) => (
             <Item

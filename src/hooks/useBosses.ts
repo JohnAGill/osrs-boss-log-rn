@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { getBossData } from './getBossData';
+import { getBosses } from '../api/temple/client';
 
 export function useBosses() {
   return useQuery({
     queryKey: ['bossData'],
-    queryFn: getBossData,
+    queryFn: getBosses,
     staleTime: 5 * 60 * 1000,
   });
 }

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
-import usePlayerProgress from '../data/usePlayerProgress';
+import usePlayerProgress from '../hooks/usePlayerProgress';
 import { ProgressProvider } from './progress';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({

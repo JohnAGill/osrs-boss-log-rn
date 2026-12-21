@@ -6,6 +6,7 @@ type ItemProps = {
   onPress: () => void;
   count?: number;
   killCount?: number;
+  completion?: number;
   disabled?: boolean;
 };
 
@@ -14,17 +15,22 @@ export default function Item({
   onPress,
   count,
   killCount,
+  completion,
   disabled,
 }: ItemProps) {
   const isDrop = count !== undefined;
   const quantity = count ?? killCount;
+  const percent = completion === undefined ? undefined : Math.round(completion);
+  const collection = percent === undefined ? '' : `, ${percent}% collected`;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={name}
       accessibilityValue={{
-        text: isDrop ? `${count} collected` : `${killCount ?? 0} kills`,
+        text: isDrop
+          ? `${count} collected`
+          : `${killCount ?? 0} kills${collection}`,
       }}
       disabled={disabled}
       onPress={onPress}
@@ -34,6 +40,17 @@ export default function Item({
       {!!quantity && (
         <Text style={[styles.text, row.quantity, isDrop && row.collected]}>
           {isDrop ? `×${quantity}` : `KC ${quantity}`}
+        </Text>
+      )}
+      {percent !== undefined && (
+        <Text
+          style={[
+            styles.text,
+            row.percent,
+            completion === 100 && row.collected,
+          ]}
+        >
+          {percent}%
         </Text>
       )}
       <Text style={row.action}>{isDrop ? '+' : '›'}</Text>
@@ -57,6 +74,12 @@ const row = StyleSheet.create({
   },
   name: { flex: 1 },
   quantity: { color: colors.gold, fontSize: 20 },
+  percent: {
+    color: colors.muted,
+    fontSize: 20,
+    minWidth: 40,
+    textAlign: 'right',
+  },
   collected: { color: colors.collected },
   action: { fontSize: 22, color: colors.muted },
 });

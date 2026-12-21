@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ProgressProvider } from '../context/progress';
 import { colors } from '../theme';
-
+import { asyncStorageProgressRepository } from '../repositories/progress/asyncStorage';
 export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
@@ -17,7 +17,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ProgressProvider>
+      <ProgressProvider repository={asyncStorageProgressRepository}>
         <StatusBar style="light" />
         <Stack
           screenOptions={{

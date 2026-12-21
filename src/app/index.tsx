@@ -1,16 +1,24 @@
-import { Text, FlatList } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Text, TextInput } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Item from '../components/Item';
-import { useBosses } from '../data/useBosses';
-import usePlayerProgress from '../data/usePlayerProgress';
-import { styles } from '../theme';
+import {
+  getCompletionPercentage,
+  getVisibleBosses,
+} from '../domain/progress/selectors';
+import { useBosses } from '../hooks/useBosses';
+import usePlayerProgress from '../hooks/usePlayerProgress';
+import { colors, styles } from '../theme';
 
 export default function BossList() {
   const query = useBosses();
-  const { playerProgress, storageError } = usePlayerProgress();
+  const { playerProgress, isReady, storageError } = usePlayerProgress();
   const router = useRouter();
+  const [search, setSearch] = useState('');
+
+  const visibleBosses = getVisibleBosses(query.data ?? [], search);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -23,23 +31,45 @@ export default function BossList() {
       ) : query.isError && !query.data ? (
         <Text style={styles.message}>Couldn’t load bosses.</Text>
       ) : (
-        <FlatList
-          data={query.data}
-          renderItem={({ item }) => (
-            <Item
-              name={item.name}
-              killCount={playerProgress[item.id]?.killCount}
-              onPress={() => {
-                void Haptics.selectionAsync();
-                router.push({
-                  pathname: '/boss/[id]',
-                  params: { id: item.id },
-                });
-              }}
-            />
-          )}
-          keyExtractor={(item) => item.id}
-        />
+        <>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search bosses"
+            placeholderTextColor={colors.muted}
+            selectionColor={colors.gold}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+            autoCapitalize="none"
+            accessibilityLabel="Search bosses"
+          />
+          <FlatList
+            data={visibleBosses}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text style={styles.message}>No bosses found.</Text>
+            }
+            renderItem={({ item }) => (
+              <Item
+                name={item.name}
+                killCount={playerProgress[item.id]?.killCount}
+                completion={
+                  isReady && item.dropIds.length > 0
+                    ? getCompletionPercentage(item, playerProgress)
+                    : undefined
+                }
+                onPress={() => {
+                  void Haptics.selectionAsync();
+                  router.push({
+                    pathname: '/boss/[id]',
+                    params: { id: item.id },
+                  });
+                }}
+              />
+            )}
+            keyExtractor={(item) => item.id}
+          />
+        </>
       )}
     </SafeAreaView>
   );

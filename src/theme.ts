@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 export const colors = {
   background: '#29241f',
+  input: '#201b17',
   panel: '#443b30',
   border: '#685841',
   gold: '#ffbf46',
@@ -34,6 +35,17 @@ export const styles = StyleSheet.create({
     color: colors.gold,
     textAlign: 'center',
     marginVertical: 16,
+  },
+  searchInput: {
+    ...text,
+    backgroundColor: colors.input,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 4,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginBottom: 12,
   },
   message: { ...text, fontSize: 20, textAlign: 'center', padding: 16 },
   pressed: { backgroundColor: '#584831' },

@@ -6,13 +6,8 @@ import {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-type BossProgress = {
-  killCount: number;
-  drops: Partial<Record<number, number>>;
-};
-
-type PlayerProgress = Partial<Record<string, BossProgress>>;
+import { progressReducer } from '../domain/progress/reducer';
+import type { PlayerProgress, ProgressAction } from '../domain/progress/types';
 
 type ProgressValue = {
   playerProgress: PlayerProgress;
@@ -60,15 +55,11 @@ const ProgressProvider = ({ children }: PropsWithChildren) => {
       .catch(() => setStorageError('Couldn’t save progress on this device.'));
   }, [state]);
 
-  const updateBoss = (
-    boss: string,
-    update: (entry: BossProgress) => BossProgress,
-  ) => {
+  const dispatch = (action: ProgressAction) => {
     setState((current) => {
       if (!current) return current;
-      const entry = current.data[boss] ?? { killCount: 0, drops: {} };
       return {
-        data: { ...current.data, [boss]: update(entry) },
+        data: progressReducer(current.data, action),
         edited: true,
       };
     });
@@ -78,16 +69,9 @@ const ProgressProvider = ({ children }: PropsWithChildren) => {
     playerProgress: state?.data ?? {},
     isReady: state !== undefined,
     storageError,
-    updateKillCount: (boss) =>
-      updateBoss(boss, (entry) => ({
-        ...entry,
-        killCount: entry.killCount + 1,
-      })),
-    updateDrops: (boss, drop) =>
-      updateBoss(boss, (entry) => ({
-        ...entry,
-        drops: { ...entry.drops, [drop]: (entry.drops[drop] ?? 0) + 1 },
-      })),
+    updateKillCount: (bossId) => dispatch({ type: 'KILL_RECORDED', bossId }),
+    updateDrops: (bossId, itemId) =>
+      dispatch({ type: 'DROP_RECEIVED', bossId, itemId }),
   };
 
   return <ProgressContext value={value}>{children}</ProgressContext>;

@@ -5,9 +5,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { progressReducer } from '../domain/progress/reducer';
 import type { PlayerProgress, ProgressAction } from '../domain/progress/types';
+import type { ProgressRepository } from '../domain/progress/repository';
 
 type ProgressValue = {
   playerProgress: PlayerProgress;
@@ -17,10 +17,13 @@ type ProgressValue = {
   updateDrops: (boss: string, drop: number) => void;
 };
 
-const storageKey = 'player-progress';
+type ProgressProviderProps = PropsWithChildren<{
+  repository: ProgressRepository;
+}>;
+
 const ProgressContext = createContext<ProgressValue | null>(null);
 
-const ProgressProvider = ({ children }: PropsWithChildren) => {
+const ProgressProvider = ({ children, repository }: ProgressProviderProps) => {
   const [state, setState] = useState<{
     data: PlayerProgress;
     edited: boolean;
@@ -30,30 +33,30 @@ const ProgressProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     let active = true;
-    AsyncStorage.getItem(storageKey)
-      .then((json) => {
-        const data = json === null ? {} : JSON.parse(json);
-        if (!data || typeof data !== 'object' || Array.isArray(data)) {
-          throw new Error('Invalid progress data');
-        }
+
+    repository
+      .load()
+      .then((data) => {
         if (active) setState({ data, edited: false });
       })
       .catch(() => {
-        if (active)
+        if (active) {
           setStorageError('Couldn’t load progress. Reopen the app to retry.');
+        }
       });
+
     return () => {
       active = false;
     };
-  }, []);
+  }, [repository]);
 
   useEffect(() => {
     if (!state?.edited) return;
     pendingSave.current = pendingSave.current
-      .then(() => AsyncStorage.setItem(storageKey, JSON.stringify(state.data)))
+      .then(() => repository.save(state.data))
       .then(() => setStorageError(null))
       .catch(() => setStorageError('Couldn’t save progress on this device.'));
-  }, [state]);
+  }, [state, repository]);
 
   const dispatch = (action: ProgressAction) => {
     setState((current) => {

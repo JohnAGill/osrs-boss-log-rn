@@ -1,8 +1,5 @@
+import { isRecord } from '../../utils/validation';
 import type { CategoriesResponse, ItemsResponse } from './types';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function isCategoriesResponse(
   data: unknown,
